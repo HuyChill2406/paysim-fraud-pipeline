@@ -110,7 +110,7 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - Cảnh báo: PR-AUC rất cao và một feature gánh 93% độ quan trọng, cho thấy mẫu gian lận của dữ liệu mô phỏng rất đơn giản. Baseline isFlaggedFraud (recall 0.5%) rất yếu, cần thêm baseline luật mạnh hơn (amount == oldbalanceOrg). Điểm cao ở đây không có nghĩa là sẽ cao với dữ liệu thật.
 - Tỷ lệ gian lận khác nhau giữa các tập, nên precision và PR-AUC giữa train, val, test không so sánh trực tiếp được.
 - Baseline luật mạnh hơn `amount == oldbalanceOrg` (và oldbalanceOrg > 0), tính bằng src/check_rule.py: trên validation precision 1.000, recall 0.985, cost 140,000,000. Trên test precision 1.000, recall 0.964 (bắt 1,542, bỏ sót 58 trên 1,600), cost 487,715,300.
-- Model Bộ B so với luật này: recall tăng từ 0.964 lên 0.999 (bắt thêm khoảng 56 ca), precision giảm từ 1.000 xuống 0.989. Giá trị thực của model là phần còn lại sau luật đơn giản, không phải so với isFlaggedFraud (recall 0.5%).
+- Model Bộ B so với luật này: recall tăng từ 0.964 lên 0.999 (bắt 1,599 ca so với 1,542 của luật, thêm 57 ca), precision giảm từ 1.000 xuống 0.989. Giá trị thực của model là phần còn lại sau luật đơn giản, không phải so với isFlaggedFraud (recall 0.5%).
 - Cost bị chi phối bởi vài ca gian lận có amount rất lớn (khoảng 8.4 triệu mỗi ca bỏ sót của luật). Suy luận, chưa kiểm chứng: số tiền của các ca này bị chặn trần trong bộ mô phỏng nên không bằng đúng số dư.
 - So sánh các cấu hình (test, ngưỡng chọn trên validation):
 
@@ -124,7 +124,7 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 
 - Không trọng số, Bộ B kém hẳn: PR-AUC test 0.9438 (có trọng số: 0.9996). Ngưỡng chọn 0.02 cho precision 0.037, xấp xỉ tỷ lệ gian lận của test (3.67%), tức gần như gắn cờ mọi giao dịch. Ngược lại Bộ A không trọng số lại rất tốt (precision 0.998, recall 1.000, cost 40), tốt hơn A có trọng số (cost 399,295). Chưa rõ nguyên nhân, chưa kiểm chứng.
 - Hệ quả: kết luận "A và B gần như bằng nhau" chỉ đúng với cấu hình có trọng số. Không trọng số thì A (dùng cột số dư sau giao dịch) vượt B rõ rệt. README phải ghi cả hai, không chỉ cấu hình có lợi.
-- FP_COST 1, 10, 100 không đổi ngưỡng (A 0.08, B 0.50), cost chỉ đổi nhẹ (Bộ B: 399,063 / 399,225 / 400,845). Suy ra từ chênh lệch cost (không in trực tiếp): Bộ B báo nhầm 18 giao dịch, Bộ A báo nhầm 25. Phần còn lại, khoảng 399,045, là tổng số tiền của các ca bỏ sót, nên cost gần như không phụ thuộc FP_COST.
+- FP_COST 1, 10, 100 không đổi ngưỡng (A 0.08, B 0.50), cost chỉ đổi nhẹ (Bộ B: 399,063 / 399,225 / 400,845). Bộ B trên test (đo trực tiếp từ results_spark.json): tp 1,599, fp 18, fn 1, precision 0.989, recall 0.9994. Bộ A báo nhầm 25 (suy ra từ chênh lệch cost giữa các FP_COST, không in trực tiếp). Cost 399,225 của Bộ B gồm 18 x 10 = 180 cho báo nhầm và khoảng 399,045 cho đúng một ca gian lận bị bỏ sót, nên cost gần như chỉ là số tiền của một ca, không phụ thuộc FP_COST.
 - Chạy lại cấu hình mặc định cho đúng số cũ (cost 399,295 / 399,225), nên kết quả tái lập được (seed=42). Thời gian fit dao động 177 đến 326 giây giữa các lần chạy, không dùng để so sánh mô hình.
 
 ## 6. Phase 5: LightGBM và API
