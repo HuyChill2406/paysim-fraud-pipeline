@@ -140,7 +140,13 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - MLflow: các lần chạy train_serving (gồm hai lần thất bại) được ghi vào mlflow.db, experiment paysim-serving. TODO: mở giao diện MLflow xem lại.
 
 ## 7. Phase 6: Batch scoring và drift
-- TODO: PSI ngày 26 đến 31 với dữ liệu thường (kỳ vọng không có ALERT) và dữ liệu drift mô phỏng (kỳ vọng ALERT từ ngày 29)
+- Giám sát drift bằng PSI (src/monitor.py, báo cáo reports/drift_report.md): tham chiếu là step <= 500 (ngày 1 đến 21), so với từng ngày 26 đến 31, chia 10 thùng theo phân vị của tham chiếu. Ngưỡng: ok < 0.1, WARN 0.1 đến 0.25, ALERT > 0.25. Mô hình chấm điểm là LightGBM của Phase 5.
+- Lần đầu quy tắc là "feature lệch nhất hoặc điểm model", kết quả ALERT ở mọi ngày kể cả dữ liệu thật, vì hour_of_day có PSI 0.9 đến 2.2 mỗi ngày. Suy luận, chưa kiểm chứng: từ ngày 26 giao dịch thường rất ít, phần lớn là gian lận trải đều theo giờ nên phân bố theo giờ khác các ngày đầu.
+- Quyết định đưa ra SAU KHI xem kết quả: chỉ dùng điểm model và amount để quyết định trạng thái, các feature khác vẫn in ra để tham khảo. Phải nói rõ điều này trong README.
+- Kết quả dữ liệu thật: ngày 26 đến 29 `ok` (PSI điểm model 0.010 đến 0.052, PSI amount tối đa 0.025). Ngày 30 ALERT (PSI điểm model 0.271). Ngày 31 ALERT (PSI điểm model 8.341, is_drain 8.510), chỉ 272 dòng và cả 272 đều gian lận. Hai ALERT này không do mô phỏng, phù hợp với việc tỷ lệ gian lận đổi theo ngày (Phase 2), suy luận chưa kiểm chứng cho ngày 30.
+- Kết quả drift mô phỏng (amount nhân 10 từ ngày 29): ngày 26 đến 28 vẫn `ok`, ngày 29 đến 31 ALERT (PSI amount 3.070, 3.064, 5.414; PSI điểm model 0.645, 0.913, 3.517).
+- Hạn chế: drift mô phỏng chỉ đổi amount, một dạng drift đơn giản; PSI cho ngày ít dòng (ngày 31) rất nhiễu; ngưỡng 0.1 và 0.25 là quy ước phổ biến, không tinh chỉnh theo dữ liệu này.
+- TODO: score_batch.py, flow Prefect (chưa làm)
 
 ## 8. Phase 7: Benchmark
 - TODO: bảng Spark và Pandas, shuffle partitions 200 / 16 / 8, có cache và không cache, checksum phải khớp
