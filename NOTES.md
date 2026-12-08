@@ -6,7 +6,7 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - Windows + WSL2 (Ubuntu 24.04). Project đặt trong `~/projects`, không đặt trong `/mnt/c` vì rất chậm.
 - Python 3.12.3, OpenJDK 17.0.21, PySpark 3.5.3, pandas 2.2.3, numpy 2.2.6
 - Spark chạy local `local[*]` (một máy, KHÔNG phải cluster), driver memory 4g, shuffle partitions 16
-- - Máy (cấu hình WSL2 thấy được): 12 nhân CPU logic (`nproc`), RAM 7.6 GiB, swap 2.0 GiB (`free -h`). RAM thật của máy Windows: TODO (nếu bạn biết, điền vào)
+- Máy (cấu hình WSL2 thấy được): 12 nhân CPU logic (`nproc`), RAM 7.6 GiB, swap 2.0 GiB (`free -h`). RAM thật của máy Windows: TODO (nếu bạn biết, điền vào)
 - Spark driver memory đặt 4g, trên máy 7.6 GiB RAM. Nếu bị treo hoặc báo OutOfMemoryError thì giảm xuống 2g.
 - Ghim pandas==2.2.3 và thêm setuptools để tránh lỗi tương thích với PySpark 3.5
 
@@ -69,7 +69,7 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 
 ## 4. Phase 3: Feature
 - Ghi ra Parquet partition theo day: 6,362,620 dòng, 23 cột (13 cột gốc gồm day và tx_id, cộng 10 feature mới)
-- Bộ B (hợp lệ trước giao dịch): hour_of_day, log_amount, orig_drain_ratio, dest_is_merchant, dest_old_zero, dest_txn_cnt_24h, dest_amt_sum_24h, amount_vs_type_mean (cùng amount, oldbalanceOrg, oldbalanceDest và type)
+- Bộ B (hợp lệ trước giao dịch): hour_of_day, log_amount, orig_drain_ratio, dest_old_zero, dest_txn_cnt_24h, dest_amt_sum_24h, amount_vs_type_mean (cùng amount, oldbalanceOrg, oldbalanceDest và type)
 - Chỉ Bộ A (leakage, dùng số dư sau giao dịch): newbalanceOrig, newbalanceDest, err_orig, err_dest
 - Feature lịch sử tính theo nameDest, cửa sổ `RangeFrame, -24, -1`: 24 giờ trước, không gồm giờ hiện tại. count và sum dùng chung một cửa sổ nên chỉ có một bước Window và một lần shuffle
 - Kế hoạch thực thi (`reports/features_explain.txt`):
@@ -103,12 +103,16 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 | Bộ A (14 feature, có leakage) | 0.9999 | 0.9994 | 0.08 | 0.985 | 0.999 | 399,295 | 74s |
 | Bộ B (10 feature) | 0.9999 | 0.9996 | 0.50 | 0.989 | 0.999 | 399,225 | 78s |
 | Luật isFlaggedFraud | | | | 1.000 | 0.005 | 2,615,895,709 | |
+| Luật amount == oldbalanceOrg (oldbalanceOrg > 0) | | | | 1.000 | 0.964 | 487,715,300 | |
 
 - Top feature: Bộ A: err_orig 81%, newbalanceOrig 14%. Bộ B: orig_drain_ratio 93%, oldbalanceOrg 3%.
 - Nhận xét: Bộ A và Bộ B có điểm gần như bằng nhau, không kết luận B hơn A. Leakage không làm điểm cao ảo, mà là đường tắt không dùng được lúc chấm điểm: A dựa gần hết vào cột số dư sau giao dịch, B đạt cùng điểm nhờ tín hiệu rút sạch tài khoản biết trước giao dịch.
 - Cảnh báo: PR-AUC rất cao và một feature gánh 93% độ quan trọng, cho thấy mẫu gian lận của dữ liệu mô phỏng rất đơn giản. Baseline isFlaggedFraud (recall 0.5%) rất yếu, cần thêm baseline luật mạnh hơn (amount == oldbalanceOrg). Điểm cao ở đây không có nghĩa là sẽ cao với dữ liệu thật.
 - Tỷ lệ gian lận khác nhau giữa các tập, nên precision và PR-AUC giữa train, val, test không so sánh trực tiếp được.
-- TODO: baseline luật amount == oldbalanceOrg; so sánh không trọng số; thử FP_COST = 1 và 100
+- Baseline luật mạnh hơn `amount == oldbalanceOrg` (và oldbalanceOrg > 0), tính bằng src/check_rule.py: trên validation precision 1.000, recall 0.985, cost 140,000,000. Trên test precision 1.000, recall 0.964 (bắt 1,542, bỏ sót 58 trên 1,600), cost 487,715,300.
+- Model Bộ B so với luật này: recall tăng từ 0.964 lên 0.999 (bắt thêm khoảng 56 ca), precision giảm từ 1.000 xuống 0.989. Giá trị thực của model là phần còn lại sau luật đơn giản, không phải so với isFlaggedFraud (recall 0.5%).
+- Cost bị chi phối bởi vài ca gian lận có amount rất lớn (khoảng 8.4 triệu mỗi ca bỏ sót của luật). Suy luận, chưa kiểm chứng: số tiền của các ca này bị chặn trần trong bộ mô phỏng nên không bằng đúng số dư.
+- TODO: so sánh không trọng số; thử FP_COST = 1 và 100; điền tp/fp/fn chính xác của Bộ B từ results_spark.json
 
 ## 6. Phase 5: LightGBM và API
 - TODO: metrics LightGBM (bộ feature rút gọn, không có feature lịch sử)
@@ -137,4 +141,5 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 ## 11. Tiến độ commit
 - c4c32a8: Phase 0-1 (setup + ingest)
 - 69a14b2: Phase 2 (data quality + leakage report, kèm NOTES.md)
-- - Phase 3: TODO (sẽ điền mã commit sau khi commit)
+- 769c571 Phase 3: time-safe features
+- f7cbe17 (HEAD -> main) Phase 4: Spark ML, leakage experiment, cost-based threshold
