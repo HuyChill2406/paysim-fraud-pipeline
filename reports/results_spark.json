@@ -7,7 +7,7 @@
   },
   "A": {
     "features": 14,
-    "fit_seconds": 74.0,
+    "fit_seconds": 315.6,
     "pr_auc_val": 0.9999063427473156,
     "pr_auc_test": 0.9993844183267961,
     "threshold_from_val": 0.08,
@@ -31,7 +31,7 @@
   },
   "B": {
     "features": 10,
-    "fit_seconds": 78.5,
+    "fit_seconds": 177.1,
     "pr_auc_val": 0.9998651794489192,
     "pr_auc_test": 0.9995626485516489,
     "threshold_from_val": 0.5,

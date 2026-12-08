@@ -1,0 +1,20 @@
+26/12/08 09:56:38 WARN Utils: Your hostname, HuyNam240604 resolves to a loopback address: 127.0.1.1; using 10.255.255.254 instead (on interface lo)
+26/12/08 09:56:38 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/08 09:56:39 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+train: 5,561 gian lận / 2,640,218 bình thường | trọng số lớp gian lận = 474.8
+val: 81,080 dòng, 1,052 gian lận (1.2975%)
+test: 43,550 dòng, 1,600 gian lận (3.6739%)
+
+== Bộ A (14 feature) | fit 140s | PR-AUC val=0.9999 test=0.9999
+   ngưỡng (chọn trên val) = 0.26 | test: precision=0.998 recall=1.000 cost=40
+   top feature: {'newbalanceOrig': 0.5210783798980863, 'err_orig': 0.22339484871383908, 'amount_vs_type_mean': 0.07932216333040878, 'amount': 0.037336401492948444, 'oldbalanceDest': 0.032818453922436396, 'err_dest': 0.027972731391538806}
+
+== Bộ B (10 feature) | fit 270s | PR-AUC val=0.9114 test=0.9438
+   ngưỡng (chọn trên val) = 0.02 | test: precision=0.037 recall=0.999 cost=818,215
+   top feature: {'amount': 0.19455585309599205, 'orig_drain_ratio': 0.15417554085618915, 'hour_of_day': 0.15020773328065684, 'oldbalanceDest': 0.1351989406705255, 'type(one-hot)': 0.0926022511990728, 'dest_old_zero': 0.08943431404656446}
+
+== Baseline luật (isFlaggedFraud): precision=1.000 recall=0.005 cost=2,615,895,709
+
+Đã lưu /home/huynam/projects/paysim-fraud-pipeline/reports/results_spark.json

@@ -112,7 +112,20 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - Baseline luật mạnh hơn `amount == oldbalanceOrg` (và oldbalanceOrg > 0), tính bằng src/check_rule.py: trên validation precision 1.000, recall 0.985, cost 140,000,000. Trên test precision 1.000, recall 0.964 (bắt 1,542, bỏ sót 58 trên 1,600), cost 487,715,300.
 - Model Bộ B so với luật này: recall tăng từ 0.964 lên 0.999 (bắt thêm khoảng 56 ca), precision giảm từ 1.000 xuống 0.989. Giá trị thực của model là phần còn lại sau luật đơn giản, không phải so với isFlaggedFraud (recall 0.5%).
 - Cost bị chi phối bởi vài ca gian lận có amount rất lớn (khoảng 8.4 triệu mỗi ca bỏ sót của luật). Suy luận, chưa kiểm chứng: số tiền của các ca này bị chặn trần trong bộ mô phỏng nên không bằng đúng số dư.
-- TODO: so sánh không trọng số; thử FP_COST = 1 và 100; điền tp/fp/fn chính xác của Bộ B từ results_spark.json
+- So sánh các cấu hình (test, ngưỡng chọn trên validation):
+
+| Cấu hình | Bộ | Ngưỡng | Precision | Recall | Cost test |
+|---|---|---|---|---|---|
+| Không trọng số | A | 0.26 | 0.998 | 1.000 | 40 |
+| Không trọng số | B | 0.02 | 0.037 | 0.999 | 818,215 |
+| Có trọng số, FP_COST=1 | A / B | 0.08 / 0.50 | 0.985 / 0.989 | 0.999 / 0.999 | 399,070 / 399,063 |
+| Có trọng số, FP_COST=10 (mặc định) | A / B | 0.08 / 0.50 | 0.985 / 0.989 | 0.999 / 0.999 | 399,295 / 399,225 |
+| Có trọng số, FP_COST=100 | A / B | 0.08 / 0.50 | 0.985 / 0.989 | 0.999 / 0.999 | 401,545 / 400,845 |
+
+- Không trọng số, Bộ B kém hẳn: PR-AUC test 0.9438 (có trọng số: 0.9996). Ngưỡng chọn 0.02 cho precision 0.037, xấp xỉ tỷ lệ gian lận của test (3.67%), tức gần như gắn cờ mọi giao dịch. Ngược lại Bộ A không trọng số lại rất tốt (precision 0.998, recall 1.000, cost 40), tốt hơn A có trọng số (cost 399,295). Chưa rõ nguyên nhân, chưa kiểm chứng.
+- Hệ quả: kết luận "A và B gần như bằng nhau" chỉ đúng với cấu hình có trọng số. Không trọng số thì A (dùng cột số dư sau giao dịch) vượt B rõ rệt. README phải ghi cả hai, không chỉ cấu hình có lợi.
+- FP_COST 1, 10, 100 không đổi ngưỡng (A 0.08, B 0.50), cost chỉ đổi nhẹ (Bộ B: 399,063 / 399,225 / 400,845). Suy ra từ chênh lệch cost (không in trực tiếp): Bộ B báo nhầm 18 giao dịch, Bộ A báo nhầm 25. Phần còn lại, khoảng 399,045, là tổng số tiền của các ca bỏ sót, nên cost gần như không phụ thuộc FP_COST.
+- Chạy lại cấu hình mặc định cho đúng số cũ (cost 399,295 / 399,225), nên kết quả tái lập được (seed=42). Thời gian fit dao động 177 đến 326 giây giữa các lần chạy, không dùng để so sánh mô hình.
 
 ## 6. Phase 5: LightGBM và API
 - TODO: metrics LightGBM (bộ feature rút gọn, không có feature lịch sử)
