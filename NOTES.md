@@ -152,7 +152,11 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - Hạn chế: Prefect chạy bằng server tạm thời trên máy (không có server riêng, không có lịch chạy hay deployment); chạy tay.
 
 ## 8. Phase 7: Benchmark
-- TODO: bảng Spark và Pandas, shuffle partitions 200 / 16 / 8, có cache và không cache, checksum phải khớp
+- Phép tính (src/benchmark.py, báo cáo reports/benchmark_features.md): feature lịch sử 24 giờ theo nameDest (số giao dịch và tổng tiền trong [step-24, step-1], không gồm giờ hiện tại), trên 2,770,409 dòng TRANSFER + CASH_OUT. Thời gian gồm cả đọc CSV. Máy: 12 nhân CPU logic, RAM 7.6 GiB (WSL2).
+- Kết quả (giây): Pandas 27.1 (1 lần chạy). Spark local[*], shuffle 200: 11.4 / 5.9; shuffle 16: 6.2 / 5.6; shuffle 8: 6.4 / 5.2 (lần 1 / lần 2, lần 1 gồm khởi động JVM).
+- Kiểm tra tính đúng: tổng count 3,092,177 giống hệt ở cả bảy lần chạy; tổng sum 1,056,641,856,914.64 khớp tới chữ số thập phân cuối (sai khác do thứ tự cộng số thực).
+- Spark nhanh hơn khoảng 4.6 đến 5.2 lần so với Pandas khi so lần 2 (27.1 so với 5.2 đến 5.9), khoảng 2.4 đến 4.4 lần khi so lần 1.
+- Hạn chế: Pandas là bản vòng lặp theo nhóm do tôi tự viết, một luồng, chỉ đo một lần; cách viết Pandas khác (merge_asof, rolling theo thời gian) có thể nhanh hơn. Spark chạy local trên một máy, nhanh nhờ chạy song song trên nhiều nhân, không phải phân tán nhiều máy. Mỗi cấu hình Spark chỉ đo hai lần. Chênh lệch giữa shuffle 200, 16, 8 (5.2 đến 5.9 giây ở lần 2) nằm trong nhiễu, không kết luận cấu hình nào tốt hơn. Dòng 11.4 giây lẫn thời gian khởi động JVM, không tách được. Không đo trường hợp có cache.
 
 ## 9. Giả định và hạn chế (ghi vào README)
 - Dữ liệu là mô phỏng. Điểm cao trên dữ liệu này không có nghĩa là sẽ cao với dữ liệu thật.
@@ -179,4 +183,5 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - ef0f6b2 Phase 4: so sánh trọng số, FP_COST, baseline luật mạnh
 - TODO: commit Phase 5 (serving_features, train_serving, api, Dockerfile, diag, NOTES)
 - 3c7e350 Phase 5: LightGBM, FastAPI, Docker
-- TODO: commit Phase 6 (monitor, flows/daily, NOTES)
+- c009bd1 Phase 6: Prefect daily flow, batch scoring, PSI drift
+- TODO: commit Phase 7 (benchmark, NOTES)
