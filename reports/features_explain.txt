@@ -1,0 +1,25 @@
+26/12/08 03:30:54 WARN Utils: Your hostname, HuyNam240604 resolves to a loopback address: 127.0.1.1; using 10.255.255.254 instead (on interface lo)
+26/12/08 03:30:54 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/08 03:30:54 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Project [type#1, step#0, amount#2, nameOrig#3, oldbalanceOrg#4, newbalanceOrig#5, nameDest#6, oldbalanceDest#7, newbalanceDest#8, isFraud#9, isFlaggedFraud#10, tx_id#11L, day#12, hour_of_day#70, log_amount#86, orig_drain_ratio#102, dest_is_merchant#119, dest_old_zero#137, dest_txn_cnt_24h#157L, dest_amt_sum_24h#178, (amount#2 / type_mean_amount#67) AS amount_vs_type_mean#221, ((newbalanceOrig#5 + amount#2) - oldbalanceOrg#4) AS err_orig#244, ((oldbalanceDest#7 + amount#2) - newbalanceDest#8) AS err_dest#268]
+   +- BroadcastHashJoin [type#1], [type#27], LeftOuter, BuildRight, false
+      :- Project [step#0, type#1, amount#2, nameOrig#3, oldbalanceOrg#4, newbalanceOrig#5, nameDest#6, oldbalanceDest#7, newbalanceDest#8, isFraud#9, isFlaggedFraud#10, tx_id#11L, day#12, hour_of_day#70, log_amount#86, orig_drain_ratio#102, dest_is_merchant#119, dest_old_zero#137, dest_txn_cnt_24h#157L, coalesce(_we0#179, 0.0) AS dest_amt_sum_24h#178]
+      :  +- Window [count(1) windowspecdefinition(nameDest#6, step#0 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -24, -1)) AS dest_txn_cnt_24h#157L, sum(amount#2) windowspecdefinition(nameDest#6, step#0 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -24, -1)) AS _we0#179], [nameDest#6], [step#0 ASC NULLS FIRST]
+      :     +- Sort [nameDest#6 ASC NULLS FIRST, step#0 ASC NULLS FIRST], false, 0
+      :        +- Exchange hashpartitioning(nameDest#6, 16), ENSURE_REQUIREMENTS, [plan_id=37]
+      :           +- Project [step#0, type#1, amount#2, nameOrig#3, oldbalanceOrg#4, newbalanceOrig#5, nameDest#6, oldbalanceDest#7, newbalanceDest#8, isFraud#9, isFlaggedFraud#10, tx_id#11L, day#12, (step#0 % 24) AS hour_of_day#70, LOG1P(amount#2) AS log_amount#86, (amount#2 / (oldbalanceOrg#4 + 1.0)) AS orig_drain_ratio#102, cast(StartsWith(nameDest#6, M) as int) AS dest_is_merchant#119, cast((oldbalanceDest#7 = 0.0) as int) AS dest_old_zero#137]
+      :              +- FileScan parquet [step#0,type#1,amount#2,nameOrig#3,oldbalanceOrg#4,newbalanceOrig#5,nameDest#6,oldbalanceDest#7,newbalanceDest#8,isFraud#9,isFlaggedFraud#10,tx_id#11L,day#12] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/huynam/projects/paysim-fraud-pipeline/data/parquet/transact..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<step:int,type:string,amount:double,nameOrig:string,oldbalanceOrg:double,newbalanceOrig:dou...
+      +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=44]
+         +- HashAggregate(keys=[type#27], functions=[avg(amount#28)])
+            +- Exchange hashpartitioning(type#27, 16), ENSURE_REQUIREMENTS, [plan_id=41]
+               +- HashAggregate(keys=[type#27], functions=[partial_avg(amount#28)])
+                  +- Project [type#27, amount#28]
+                     +- Filter ((isnotnull(step#26) AND (step#26 <= 500)) AND isnotnull(type#27))
+                        +- FileScan parquet [step#26,type#27,amount#28,day#38] Batched: true, DataFilters: [isnotnull(step#26), (step#26 <= 500), isnotnull(type#27)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/huynam/projects/paysim-fraud-pipeline/data/parquet/transact..., PartitionFilters: [], PushedFilters: [IsNotNull(step), LessThanOrEqual(step,500), IsNotNull(type)], ReadSchema: struct<step:int,type:string,amount:double>
+
+
+Đã ghi 6,362,620 dòng, 23 cột -> /home/huynam/projects/paysim-fraud-pipeline/data/parquet/features

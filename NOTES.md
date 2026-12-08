@@ -6,7 +6,8 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - Windows + WSL2 (Ubuntu 24.04). Project đặt trong `~/projects`, không đặt trong `/mnt/c` vì rất chậm.
 - Python 3.12.3, OpenJDK 17.0.21, PySpark 3.5.3, pandas 2.2.3, numpy 2.2.6
 - Spark chạy local `local[*]` (một máy, KHÔNG phải cluster), driver memory 4g, shuffle partitions 16
-- Máy: RAM = TODO (chạy `free -h`), số nhân CPU = TODO (chạy `nproc`)
+- - Máy (cấu hình WSL2 thấy được): 12 nhân CPU logic (`nproc`), RAM 7.6 GiB, swap 2.0 GiB (`free -h`). RAM thật của máy Windows: TODO (nếu bạn biết, điền vào)
+- Spark driver memory đặt 4g, trên máy 7.6 GiB RAM. Nếu bị treo hoặc báo OutOfMemoryError thì giảm xuống 2g.
 - Ghim pandas==2.2.3 và thêm setuptools để tránh lỗi tương thích với PySpark 3.5
 
 ## 1. Dữ liệu
@@ -67,9 +68,22 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - Hệ quả khi báo cáo: tỷ lệ gian lận của test cao hơn nhiều so với train, nên PR-AUC và precision trên test không so sánh trực tiếp được với train hay validation. Phải ghi kèm tỷ lệ gian lận của từng tập.
 
 ## 4. Phase 3: Feature
-- TODO: số cột sau khi tạo feature
-- TODO: dòng `BroadcastHashJoin` và `Exchange` trong kết quả `explain`
-- TODO: kiểm tra feature lịch sử theo nameDest có hữu ích không (tỷ lệ dòng trong phạm vi có dest_txn_cnt_24h > 0)
+- Ghi ra Parquet partition theo day: 6,362,620 dòng, 23 cột (13 cột gốc gồm day và tx_id, cộng 10 feature mới)
+- Bộ B (hợp lệ trước giao dịch): hour_of_day, log_amount, orig_drain_ratio, dest_is_merchant, dest_old_zero, dest_txn_cnt_24h, dest_amt_sum_24h, amount_vs_type_mean (cùng amount, oldbalanceOrg, oldbalanceDest và type)
+- Chỉ Bộ A (leakage, dùng số dư sau giao dịch): newbalanceOrig, newbalanceDest, err_orig, err_dest
+- Feature lịch sử tính theo nameDest, cửa sổ `RangeFrame, -24, -1`: 24 giờ trước, không gồm giờ hiện tại. count và sum dùng chung một cửa sổ nên chỉ có một bước Window và một lần shuffle
+- Kế hoạch thực thi (`reports/features_explain.txt`):
+  - `BroadcastHashJoin ... LeftOuter, BuildRight`: bảng trung bình amount theo type được broadcast, chỉ tính từ step <= 500 (bộ lọc được đẩy xuống lúc đọc Parquet)
+  - `Exchange hashpartitioning(nameDest, 16)` rồi `Sort`: xáo trộn toàn bộ 6.36 triệu dòng theo nameDest, bước tốn kém nhất. 16 là spark.sql.shuffle.partitions. Chạy local nên shuffle là ghi và đọc đĩa hoặc bộ nhớ, không qua mạng
+  - `AdaptiveSparkPlan isFinalPlan=false`: Spark bật AQE nên kế hoạch có thể thay đổi lúc chạy
+- Kiểm tra trong phạm vi TRANSFER + CASH_OUT, trung bình theo nhóm (`src/check_features.py`):
+  - Tài khoản nhận từng có giao dịch trong 24 giờ trước: 55.9% (bình thường) so với 12.6% (gian lận)
+  - Số giao dịch trung bình tới tài khoản nhận trong 24 giờ trước: 1.61 so với 0.32
+  - Tiền trung bình tài khoản nhận đã nhận trong 24 giờ trước: 464,871 so với 80,842
+  - oldbalanceDest == 0: 13.9% so với 65.2%
+  - dest_is_merchant: bằng 0 ở cả hai nhóm, nên đã loại khỏi Bộ B (còn 10 feature). Cột vẫn có trong Parquet.
+- Nhận xét: gian lận có xu hướng đi tới tài khoản nhận mới hoặc đang trống, nên feature lịch sử theo nameDest có tín hiệu. Đây là trung bình theo nhóm, chưa phải kết quả của model.
+- Cột avg_drain_ratio trung bình bị kéo bởi các giao dịch có oldbalanceOrg = 0 (khi đó tỷ lệ bằng amount), không dùng để diễn giải (suy luận, chưa kiểm chứng)
 
 ## 5. Phase 4: Mô hình Spark ML
 - TODO: số ca gian lận chính xác của train, validation, test và tỷ lệ gian lận từng tập
@@ -101,3 +115,8 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - `wsl --install` báo ERROR_ALREADY_EXISTS: máy đã có Ubuntu, không cần cài lại
 - Quên mật khẩu Ubuntu: vào bằng `wsl -u root` rồi `passwd <user>`
 - Dán khối code dài vào terminal bằng `cat << EOF` bị lỗi: tạo file bằng VS Code (mở bằng `code .`)
+
+## 11. Tiến độ commit
+- c4c32a8: Phase 0-1 (setup + ingest)
+- 69a14b2: Phase 2 (data quality + leakage report, kèm NOTES.md)
+- - Phase 3: TODO (sẽ điền mã commit sau khi commit)
