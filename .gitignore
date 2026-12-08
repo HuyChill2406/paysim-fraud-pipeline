@@ -7,3 +7,4 @@ __pycache__/
 spark-warehouse/
 reports/drift/
 .ipynb_checkpoints/
+models/spark_gbt_b/

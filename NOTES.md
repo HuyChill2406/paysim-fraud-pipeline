@@ -86,11 +86,29 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - Cột avg_drain_ratio trung bình bị kéo bởi các giao dịch có oldbalanceOrg = 0 (khi đó tỷ lệ bằng amount), không dùng để diễn giải (suy luận, chưa kiểm chứng)
 
 ## 5. Phase 4: Mô hình Spark ML
-- TODO: số ca gian lận chính xác của train, validation, test và tỷ lệ gian lận từng tập
-- TODO: bảng Bộ A, Bộ B, baseline luật (PR-AUC validation, PR-AUC test, precision, recall, cost, ngưỡng)
-- TODO: top feature importance của Bộ A và Bộ B
-- TODO: so sánh có và không có trọng số lớp
-- TODO: thử FP_COST = 1, 10, 100 và xem ngưỡng đổi thế nào
+- Chia theo thời gian, chỉ TRANSFER + CASH_OUT: train step <= 500, validation 501 đến 600, test > 600
+- Kích thước và tỷ lệ gian lận từng tập:
+
+| Tập | Giao dịch | Gian lận | Tỷ lệ |
+|---|---|---|---|
+| train | 2,645,779 | 5,561 | 0.21% |
+| validation | 81,080 | 1,052 | 1.30% |
+| test | 43,550 | 1,600 | 3.67% |
+
+- Trọng số lớp gian lận = 474.8. Mô hình: GBTClassifier của Spark ML, 50 cây, độ sâu 5. Ngưỡng chọn trên validation theo chi phí (FP_COST = 10, giả định), báo cáo trên test.
+- Kết quả lần chạy mặc định (có trọng số):
+
+| | PR-AUC val | PR-AUC test | Ngưỡng | Precision | Recall | Cost test | Thời gian fit |
+|---|---|---|---|---|---|---|---|
+| Bộ A (14 feature, có leakage) | 0.9999 | 0.9994 | 0.08 | 0.985 | 0.999 | 399,295 | 74s |
+| Bộ B (10 feature) | 0.9999 | 0.9996 | 0.50 | 0.989 | 0.999 | 399,225 | 78s |
+| Luật isFlaggedFraud | | | | 1.000 | 0.005 | 2,615,895,709 | |
+
+- Top feature: Bộ A: err_orig 81%, newbalanceOrig 14%. Bộ B: orig_drain_ratio 93%, oldbalanceOrg 3%.
+- Nhận xét: Bộ A và Bộ B có điểm gần như bằng nhau, không kết luận B hơn A. Leakage không làm điểm cao ảo, mà là đường tắt không dùng được lúc chấm điểm: A dựa gần hết vào cột số dư sau giao dịch, B đạt cùng điểm nhờ tín hiệu rút sạch tài khoản biết trước giao dịch.
+- Cảnh báo: PR-AUC rất cao và một feature gánh 93% độ quan trọng, cho thấy mẫu gian lận của dữ liệu mô phỏng rất đơn giản. Baseline isFlaggedFraud (recall 0.5%) rất yếu, cần thêm baseline luật mạnh hơn (amount == oldbalanceOrg). Điểm cao ở đây không có nghĩa là sẽ cao với dữ liệu thật.
+- Tỷ lệ gian lận khác nhau giữa các tập, nên precision và PR-AUC giữa train, val, test không so sánh trực tiếp được.
+- TODO: baseline luật amount == oldbalanceOrg; so sánh không trọng số; thử FP_COST = 1 và 100
 
 ## 6. Phase 5: LightGBM và API
 - TODO: metrics LightGBM (bộ feature rút gọn, không có feature lịch sử)
