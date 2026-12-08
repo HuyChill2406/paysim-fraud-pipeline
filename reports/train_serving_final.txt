@@ -1,0 +1,2 @@
+Ngưỡng (chọn trên val): 0.62
+Test: {'threshold': 0.62, 'tp': 1599, 'fp': 0, 'fn': 1, 'precision': 1.0, 'recall': 0.999375, 'cost': 399045.08, 'pr_auc_val': 1.0, 'pr_auc_test': 0.9999836427267195, 'fit_seconds': 6.1}

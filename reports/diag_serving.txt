@@ -1,0 +1,13 @@
+== Luật is_drain trên từng tập (tp, fp, fn)
+train 5440 0 121
+val 1036 0 16
+test 1542 0 58
+
+== PR-AUC val / test
+spw=1, 200 cây: val=0.1172 test=0.2407
+spw=sqrt, 200 cây: val=0.4409 test=0.5991
+spw=full, 200 cây: val=0.1869 test=0.3560
+spw=full, leaves=7, min_child=200: val=0.8543 test=0.9402
+
+== Chỉ 3 feature [is_drain, amount, oldbalanceOrg], spw=1
+val=0.0130 test=0.0367

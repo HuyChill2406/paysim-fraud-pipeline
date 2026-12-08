@@ -1,0 +1,15 @@
+{
+  "features": [
+    "amount",
+    "log_amount",
+    "oldbalanceOrg",
+    "oldbalanceDest",
+    "hour_of_day",
+    "orig_drain_ratio",
+    "is_drain",
+    "dest_old_zero",
+    "is_transfer"
+  ],
+  "threshold": 0.62,
+  "fp_cost": 10.0
+}

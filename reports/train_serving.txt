@@ -1,0 +1,3 @@
+2026/12/08 10:49:12 INFO mlflow.tracking.fluent: Experiment with name 'paysim-serving' does not exist. Creating a new experiment.
+Ngưỡng (chọn trên val): 0.74
+Test: {'threshold': 0.74, 'tp': 1562, 'fp': 525, 'fn': 38, 'precision': 0.7484427407762339, 'recall': 0.97625, 'cost': 5163987.44, 'pr_auc_val': 0.565551648635928, 'pr_auc_test': 0.7325916101795761, 'fit_seconds': 5.4}

@@ -20,7 +20,6 @@ def paths(variant="normal"):
             "features": DATA / "parquet" / f"features{s}",
             "scores": DATA / "parquet" / f"scores{s}"}
 
-
 def get_spark(app="paysim", shuffle_partitions=None, mem=None):
     from pyspark.sql import SparkSession
     mem = mem or os.environ.get("PAYSIM_SPARK_MEM", "4g")

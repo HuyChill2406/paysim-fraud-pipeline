@@ -1,0 +1,6 @@
+Luật is_drain (cờ 0/1): PR-AUC val=0.9850 test=0.9651
+A mặc định, spw=1: PR-AUC val=0.5304 test=0.5252 | raw val=0.5891 test=0.5591 | điểm khác nhau trên val=5644, điểm >=0.9999=0.008
+B 7 lá, spw=full: PR-AUC val=0.8543 test=0.9402 | raw val=0.9224 test=0.9670 | điểm khác nhau trên val=3077, điểm >=0.9999=0.013
+C B + lambda=10 + max_delta_step=1: PR-AUC val=1.0000 test=1.0000 | raw val=1.0000 test=1.0000 | điểm khác nhau trên val=679, điểm >=0.9999=0.000
+D như C, spw=sqrt: PR-AUC val=1.0000 test=1.0000 | raw val=1.0000 test=1.0000 | điểm khác nhau trên val=752, điểm >=0.9999=0.000
+E như C, spw=1: PR-AUC val=1.0000 test=1.0000 | raw val=1.0000 test=1.0000 | điểm khác nhau trên val=741, điểm >=0.9999=0.000

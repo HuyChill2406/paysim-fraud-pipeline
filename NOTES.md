@@ -128,8 +128,16 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - Chạy lại cấu hình mặc định cho đúng số cũ (cost 399,295 / 399,225), nên kết quả tái lập được (seed=42). Thời gian fit dao động 177 đến 326 giây giữa các lần chạy, không dùng để so sánh mô hình.
 
 ## 6. Phase 5: LightGBM và API
-- TODO: metrics LightGBM (bộ feature rút gọn, không có feature lịch sử)
-- TODO: kết quả gọi /predict và /health, dung lượng Docker image
+- Model phục vụ: LightGBM, 9 feature (amount, log_amount, oldbalanceOrg, oldbalanceDest, hour_of_day = step % 24, orig_drain_ratio, is_drain, dest_old_zero, is_transfer). Không có feature lịch sử theo nameDest (cần kho trạng thái) và không có amount_vs_type_mean. Cùng cách chia thời gian, ngưỡng chọn trên validation theo FP_COST = 10. Feature tính bằng pandas từ CSV gốc, dùng chung hàm src/serving_features.py cho huấn luyện và API.
+- Lần 1, tham số mặc định (trọng số 474.8, 31 lá, 200 cây), 8 feature: PR-AUC val 0.5656, test 0.7326; precision 0.748, recall 0.976 (tp 1,562, fp 525, fn 38), cost 5,163,987. Rất kém so với Spark Bộ B.
+- Lần 2, thêm cờ is_drain: tệ hơn, PR-AUC val 0.1869, test 0.3560 (fp 2,208). Giả thuyết "histogram binning làm mờ orig_drain_ratio = 1" bị bác bỏ.
+- Chẩn đoán (src/diag_serving.py, src/diag2_serving.py): luật is_drain chính xác trên cả ba tập (train 5,440 tp / 0 fp / 121 fn; val 1,036 / 0 / 16; test 1,542 / 0 / 58), PR-AUC của cờ 0/1: val 0.9850, test 0.9651. Model mặc định xếp hạng tệ: với 3 feature, không trọng số, PR-AUC bằng đúng tỷ lệ gian lận (0.0130 và 0.0367). Cơ chế chính xác chưa kiểm chứng. Điểm thô (raw) cao hơn xác suất ở một cấu hình, nên sigmoid bão hòa có góp phần, nhưng cách sửa hiệu quả là điều chuẩn.
+- Cách sửa: num_leaves = 7, min_child_samples = 200, reg_lambda = 10, max_delta_step = 1. Với cấu hình này PR-AUC val và test đều 1.0000 ở cả ba mức trọng số (474.8, căn bậc hai, 1), nên trọng số lớp không còn cần thiết. Lưu ý: tham số được chọn sau khi xem cả PR-AUC val và test của vài cấu hình, nên test không hoàn toàn độc lập (ba cấu hình điều chuẩn cho kết quả gần như giống nhau nên ảnh hưởng nhỏ).
+- Kết quả cuối (trọng số 474.8, điều chuẩn): ngưỡng 0.62, test tp 1,599, fp 0, fn 1; precision 1.000, recall 0.9994; PR-AUC test 0.99998; cost 399,045.08; fit 6.1 giây. Cost bằng đúng số tiền của một ca bị bỏ sót. Cost của Bộ B Spark (399,225) = 180 cho 18 báo nhầm + khoảng 399,045, nên có vẻ cùng một ca (suy luận, chưa kiểm chứng).
+- Cảnh báo: điểm gần hoàn hảo, cao hơn cả Spark Bộ B dù ít feature hơn, cho thấy dữ liệu mô phỏng còn một mẫu đơn giản ngoài "rút sạch tài khoản" (suy luận, chưa kiểm chứng). Không có nghĩa là sẽ tốt với dữ liệu thật.
+- API FastAPI (src/api.py): GET /health, POST /predict (type TRANSFER hoặc CASH_OUT, step, amount, oldbalanceOrg, oldbalanceDest). Thử local: giao dịch rút sạch (TRANSFER, amount = oldbalanceOrg = 181) cho điểm 0.9789, is_fraud true; giao dịch bình thường (CASH_OUT, 500, số dư 90,000) điểm 0.0029, is_fraud false.
+- Docker: python:3.12-slim + libgomp1, build 42.5 giây, image 629MB (cột SIZE của docker images). Trong container chỉ thử giao dịch rút sạch: điểm 0.9789, trùng với chạy local. Chưa tối ưu kích thước image, chưa thử tải.
+- MLflow: các lần chạy train_serving (gồm hai lần thất bại) được ghi vào mlflow.db, experiment paysim-serving. TODO: mở giao diện MLflow xem lại.
 
 ## 7. Phase 6: Batch scoring và drift
 - TODO: PSI ngày 26 đến 31 với dữ liệu thường (kỳ vọng không có ALERT) và dữ liệu drift mô phỏng (kỳ vọng ALERT từ ngày 29)
@@ -150,9 +158,14 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - `wsl --install` báo ERROR_ALREADY_EXISTS: máy đã có Ubuntu, không cần cài lại
 - Quên mật khẩu Ubuntu: vào bằng `wsl -u root` rồi `passwd <user>`
 - Dán khối code dài vào terminal bằng `cat << EOF` bị lỗi: tạo file bằng VS Code (mở bằng `code .`)
+- Cài libgomp1 (sudo apt install libgomp1): LightGBM báo thiếu libgomp.so.1 trên Ubuntu mới
+- Docker trong WSL: lệnh docker không tìm thấy cho đến khi bật Docker Desktop, Settings, Resources, WSL integration cho distro Ubuntu
+- LightGBM tham số mặc định thất bại trên dữ liệu lệch 0.2% (xem Phase 5), thêm điều chuẩn mới ổn
 
 ## 11. Tiến độ commit
 - c4c32a8: Phase 0-1 (setup + ingest)
 - 69a14b2: Phase 2 (data quality + leakage report, kèm NOTES.md)
 - 769c571 Phase 3: time-safe features
 - f7cbe17 (HEAD -> main) Phase 4: Spark ML, leakage experiment, cost-based threshold
+- ef0f6b2 Phase 4: so sánh trọng số, FP_COST, baseline luật mạnh
+- TODO: commit Phase 5 (serving_features, train_serving, api, Dockerfile, diag, NOTES)
