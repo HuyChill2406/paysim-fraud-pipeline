@@ -182,12 +182,4 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - LightGBM tham số mặc định thất bại trên dữ liệu lệch 0.2% (xem Phase 5), thêm điều chuẩn mới ổn
 
 ## 11. Tiến độ commit
-- c4c32a8: Phase 0-1 (setup + ingest)
-- 69a14b2: Phase 2 (data quality + leakage report, kèm NOTES.md)
-- 769c571 Phase 3: time-safe features
-- f7cbe17 Phase 4: Spark ML, leakage experiment, cost-based threshold
-- ef0f6b2 Phase 4: so sánh trọng số, FP_COST, baseline luật mạnh
-- 3c7e350 Phase 5: LightGBM, FastAPI, Docker
-- c009bd1 Phase 6: Prefect daily flow, batch scoring, PSI drift
-- b82f1c3 Phase 7: benchmark Spark và Pandas
-- TODO: commit README.md và README.vi.md; đẩy lên GitHub
+- Xem `git log --oneline` (mã commit đã đổi sau khi viết lại tác giả để dùng email noreply của GitHub)
