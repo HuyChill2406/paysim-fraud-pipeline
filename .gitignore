@@ -1,0 +1,9 @@
+.venv/
+data/
+mlruns/
+mlflow.db
+__pycache__/
+*.parquet
+spark-warehouse/
+reports/drift/
+.ipynb_checkpoints/

@@ -1,0 +1,13 @@
+pyspark==3.5.3
+pandas==2.2.3
+pyarrow
+numpy<2.3
+setuptools
+scikit-learn
+lightgbm
+mlflow
+prefect
+psutil
+fastapi
+uvicorn
+httpx
