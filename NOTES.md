@@ -100,18 +100,18 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 
 | | PR-AUC val | PR-AUC test | Ngưỡng | Precision | Recall | Cost test | Thời gian fit |
 |---|---|---|---|---|---|---|---|
-| Bộ A (14 feature, có leakage) | 0.9999 | 0.9994 | 0.08 | 0.985 | 0.999 | 399,295 | 74s |
-| Bộ B (10 feature) | 0.9999 | 0.9996 | 0.50 | 0.989 | 0.999 | 399,225 | 78s |
+| Bộ A (14 feature, có leakage) | 0.9999 | 0.9994 | 0.08 | 0.985 | 0.999 | 399,295 | 74s (lần chạy đầu) |
+| Bộ B (10 feature) | 0.9999 | 0.9996 | 0.50 | 0.989 | 0.999 | 399,225 | 78s (lần chạy đầu) |
 | Luật isFlaggedFraud | | | | 1.000 | 0.005 | 2,615,895,709 | |
 | Luật amount == oldbalanceOrg (oldbalanceOrg > 0) | | | | 1.000 | 0.964 | 487,715,300 | |
 
 - Top feature: Bộ A: err_orig 81%, newbalanceOrig 14%. Bộ B: orig_drain_ratio 93%, oldbalanceOrg 3%.
-- Nhận xét: Bộ A và Bộ B có điểm gần như bằng nhau, không kết luận B hơn A. Leakage không làm điểm cao ảo, mà là đường tắt không dùng được lúc chấm điểm: A dựa gần hết vào cột số dư sau giao dịch, B đạt cùng điểm nhờ tín hiệu rút sạch tài khoản biết trước giao dịch.
-- Cảnh báo: PR-AUC rất cao và một feature gánh 93% độ quan trọng, cho thấy mẫu gian lận của dữ liệu mô phỏng rất đơn giản. Baseline isFlaggedFraud (recall 0.5%) rất yếu, cần thêm baseline luật mạnh hơn (amount == oldbalanceOrg). Điểm cao ở đây không có nghĩa là sẽ cao với dữ liệu thật.
+- Nhận xét (chỉ với cấu hình có trọng số; không trọng số thì khác, xem so sánh cấu hình bên dưới): Bộ A và Bộ B có điểm gần như bằng nhau, không kết luận B hơn A. Leakage không làm điểm cao ảo, mà là đường tắt không dùng được lúc chấm điểm: A dựa gần hết vào cột số dư sau giao dịch, B đạt cùng điểm nhờ tín hiệu rút sạch tài khoản biết trước giao dịch.
+- Cảnh báo: PR-AUC rất cao và một feature gánh 93% độ quan trọng, cho thấy mẫu gian lận của dữ liệu mô phỏng rất đơn giản. Baseline isFlaggedFraud (recall 0.5%) rất yếu, nên đã thêm baseline luật mạnh hơn (amount == oldbalanceOrg, kết quả bên dưới). Điểm cao ở đây không có nghĩa là sẽ cao với dữ liệu thật.
 - Tỷ lệ gian lận khác nhau giữa các tập, nên precision và PR-AUC giữa train, val, test không so sánh trực tiếp được.
 - Baseline luật mạnh hơn `amount == oldbalanceOrg` (và oldbalanceOrg > 0), tính bằng src/check_rule.py: trên validation precision 1.000, recall 0.985, cost 140,000,000. Trên test precision 1.000, recall 0.964 (bắt 1,542, bỏ sót 58 trên 1,600), cost 487,715,300.
 - Model Bộ B so với luật này: recall tăng từ 0.964 lên 0.999 (bắt 1,599 ca so với 1,542 của luật, thêm 57 ca), precision giảm từ 1.000 xuống 0.989. Giá trị thực của model là phần còn lại sau luật đơn giản, không phải so với isFlaggedFraud (recall 0.5%).
-- Cost bị chi phối bởi vài ca gian lận có amount rất lớn (khoảng 8.4 triệu mỗi ca bỏ sót của luật). Suy luận, chưa kiểm chứng: số tiền của các ca này bị chặn trần trong bộ mô phỏng nên không bằng đúng số dư.
+- Cost của luật amount == oldbalanceOrg đến từ 58 ca bỏ sót (không có báo nhầm), trung bình khoảng 8.4 triệu mỗi ca (487,715,300 / 58). Suy luận, chưa kiểm chứng: số tiền của các ca này bị chặn trần trong bộ mô phỏng nên không bằng đúng số dư.
 - So sánh các cấu hình (test, ngưỡng chọn trên validation):
 
 | Cấu hình | Bộ | Ngưỡng | Precision | Recall | Cost test |
@@ -166,6 +166,12 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - API dùng bộ feature rút gọn vì feature lịch sử cần kho trạng thái (feature store) mà project không có.
 - Flow Prefect tính lại feature toàn bộ dữ liệu cho đơn giản, hệ thống thật sẽ xử lý tăng dần theo ngày.
 - Tỷ lệ gian lận thay đổi mạnh theo thời gian (xem Phase 2), nên số liệu giữa các tập không so sánh trực tiếp được.
+- Kết luận "Bộ A gần bằng Bộ B" chỉ đúng với cấu hình có trọng số; không trọng số thì A vượt B rõ (Phase 4).
+- Tham số điều chuẩn của LightGBM được chọn sau khi xem PR-AUC val và test của vài cấu hình, nên test không hoàn toàn độc lập (Phase 5).
+- Spark GBT và LightGBM dùng bộ feature và mức tinh chỉnh khác nhau, không xếp hạng điểm của hai mô hình với nhau.
+- Quy tắc cảnh báo PSI (chỉ điểm model và amount) được chọn sau khi xem lần chạy đầu (Phase 6).
+- Benchmark Pandas là bản tự viết, một luồng, đo một lần (Phase 7).
+- Prefect chạy tay trên server tạm thời, không có lịch chạy.
 
 ## 10. Sự cố đã gặp (không đưa vào README)
 - `wsl --install` báo ERROR_ALREADY_EXISTS: máy đã có Ubuntu, không cần cài lại
@@ -179,9 +185,9 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - c4c32a8: Phase 0-1 (setup + ingest)
 - 69a14b2: Phase 2 (data quality + leakage report, kèm NOTES.md)
 - 769c571 Phase 3: time-safe features
-- f7cbe17 (HEAD -> main) Phase 4: Spark ML, leakage experiment, cost-based threshold
+- f7cbe17 Phase 4: Spark ML, leakage experiment, cost-based threshold
 - ef0f6b2 Phase 4: so sánh trọng số, FP_COST, baseline luật mạnh
-- TODO: commit Phase 5 (serving_features, train_serving, api, Dockerfile, diag, NOTES)
 - 3c7e350 Phase 5: LightGBM, FastAPI, Docker
 - c009bd1 Phase 6: Prefect daily flow, batch scoring, PSI drift
-- TODO: commit Phase 7 (benchmark, NOTES)
+- b82f1c3 Phase 7: benchmark Spark và Pandas
+- TODO: commit README.md và README.vi.md; đẩy lên GitHub
