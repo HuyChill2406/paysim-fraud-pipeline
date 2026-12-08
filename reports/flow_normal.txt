@@ -1,0 +1,26 @@
+11:18:06.133 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8421
+See https://www.prefect.io/docs/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+11:18:13.818 | INFO    | Flow run 'advanced-fennec' - Beginning flow run 'advanced-fennec' for flow 'paysim-daily'
+11:18:17.103 | INFO    | Task run 'load-6c3' - Finished in state Completed()
+11:18:19.103 | INFO    | Task run 'reference-fc7' - Finished in state Completed()
+11:18:19.437 | INFO    | Task run 'score_day-d77' - Finished in state Completed()
+11:18:19.718 | INFO    | Task run 'drift_day-d0d' - Finished in state Completed()
+11:18:19.719 | INFO    | Flow run 'advanced-fennec' - ngày 26: ok  {'day': 26, 'n': 5458, 'flagged': 272, 'psi_score': 0.031341889211763604, 'psi_amount': 0.025272415024432286, 'status': 'ok'}
+11:18:19.984 | INFO    | Task run 'score_day-2e4' - Finished in state Completed()
+11:18:20.272 | INFO    | Task run 'drift_day-4ec' - Finished in state Completed()
+11:18:20.272 | INFO    | Flow run 'advanced-fennec' - ngày 27: ok  {'day': 27, 'n': 3722, 'flagged': 279, 'psi_score': 0.05201152935382675, 'psi_amount': 0.007010231323262637, 'status': 'ok'}
+11:18:20.549 | INFO    | Task run 'score_day-b0b' - Finished in state Completed()
+11:18:20.826 | INFO    | Task run 'drift_day-03d' - Finished in state Completed()
+11:18:20.828 | INFO    | Flow run 'advanced-fennec' - ngày 28: ok  {'day': 28, 'n': 5724, 'flagged': 248, 'psi_score': 0.02254373301893868, 'psi_amount': 0.014932026528670931, 'status': 'ok'}
+11:18:21.103 | INFO    | Task run 'score_day-387' - Finished in state Completed()
+11:18:21.412 | INFO    | Task run 'drift_day-86d' - Finished in state Completed()
+11:18:21.413 | INFO    | Flow run 'advanced-fennec' - ngày 29: ok  {'day': 29, 'n': 23313, 'flagged': 260, 'psi_score': 0.009553392403442414, 'psi_amount': 0.00018391006014390656, 'status': 'ok'}
+11:18:21.689 | INFO    | Task run 'score_day-d9c' - Finished in state Completed()
+11:18:21.963 | INFO    | Task run 'drift_day-e55' - Finished in state Completed()
+11:18:21.964 | WARNING | Flow run 'advanced-fennec' - ngày 30: ALERT  {'day': 30, 'n': 5061, 'flagged': 268, 'psi_score': 0.27132612368318854, 'psi_amount': 0.003999068296408548, 'status': 'ALERT'}
+11:18:22.217 | INFO    | Task run 'score_day-f07' - Finished in state Completed()
+11:18:22.488 | INFO    | Task run 'drift_day-81e' - Finished in state Completed()
+11:18:22.488 | WARNING | Flow run 'advanced-fennec' - ngày 31: ALERT  {'day': 31, 'n': 272, 'flagged': 272, 'psi_score': 8.341098676268736, 'psi_amount': 0.5739063105503197, 'status': 'ALERT'}
+11:18:22.494 | INFO    | Task run 'write_report-9f1' - Finished in state Completed()
+11:18:22.545 | INFO    | Flow run 'advanced-fennec' - Finished in state Completed()
+11:18:22.567 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8421

@@ -1,0 +1,26 @@
+11:18:26.472 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8176
+See https://www.prefect.io/docs/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+11:18:29.636 | INFO    | Flow run 'mellow-malkoha' - Beginning flow run 'mellow-malkoha' for flow 'paysim-daily'
+11:18:32.628 | INFO    | Task run 'load-1cc' - Finished in state Completed()
+11:18:34.612 | INFO    | Task run 'reference-7f1' - Finished in state Completed()
+11:18:34.889 | INFO    | Task run 'score_day-ed0' - Finished in state Completed()
+11:18:35.178 | INFO    | Task run 'drift_day-054' - Finished in state Completed()
+11:18:35.179 | INFO    | Flow run 'mellow-malkoha' - ngày 26: ok  {'day': 26, 'n': 5458, 'flagged': 272, 'psi_score': 0.031341889211763604, 'psi_amount': 0.025272415024432286, 'status': 'ok'}
+11:18:35.445 | INFO    | Task run 'score_day-820' - Finished in state Completed()
+11:18:35.714 | INFO    | Task run 'drift_day-56c' - Finished in state Completed()
+11:18:35.714 | INFO    | Flow run 'mellow-malkoha' - ngày 27: ok  {'day': 27, 'n': 3722, 'flagged': 279, 'psi_score': 0.05201152935382675, 'psi_amount': 0.007010231323262637, 'status': 'ok'}
+11:18:36.002 | INFO    | Task run 'score_day-bb1' - Finished in state Completed()
+11:18:36.284 | INFO    | Task run 'drift_day-ad1' - Finished in state Completed()
+11:18:36.284 | INFO    | Flow run 'mellow-malkoha' - ngày 28: ok  {'day': 28, 'n': 5724, 'flagged': 248, 'psi_score': 0.02254373301893868, 'psi_amount': 0.014932026528670931, 'status': 'ok'}
+11:18:36.567 | INFO    | Task run 'score_day-8d2' - Finished in state Completed()
+11:18:36.852 | INFO    | Task run 'drift_day-9db' - Finished in state Completed()
+11:18:36.852 | WARNING | Flow run 'mellow-malkoha' - ngày 29: ALERT  {'day': 29, 'n': 23313, 'flagged': 0, 'psi_score': 0.6452450823546125, 'psi_amount': 3.0704176325885584, 'status': 'ALERT'}
+11:18:37.143 | INFO    | Task run 'score_day-c57' - Finished in state Completed()
+11:18:37.443 | INFO    | Task run 'drift_day-812' - Finished in state Completed()
+11:18:37.444 | WARNING | Flow run 'mellow-malkoha' - ngày 30: ALERT  {'day': 30, 'n': 5061, 'flagged': 1, 'psi_score': 0.913276814641987, 'psi_amount': 3.0637863300076233, 'status': 'ALERT'}
+11:18:37.703 | INFO    | Task run 'score_day-22c' - Finished in state Completed()
+11:18:37.980 | INFO    | Task run 'drift_day-9f2' - Finished in state Completed()
+11:18:37.981 | WARNING | Flow run 'mellow-malkoha' - ngày 31: ALERT  {'day': 31, 'n': 272, 'flagged': 3, 'psi_score': 3.5174433462774433, 'psi_amount': 5.413646799518583, 'status': 'ALERT'}
+11:18:37.987 | INFO    | Task run 'write_report-c38' - Finished in state Completed()
+11:18:38.046 | INFO    | Flow run 'mellow-malkoha' - Finished in state Completed()
+11:18:38.064 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8176

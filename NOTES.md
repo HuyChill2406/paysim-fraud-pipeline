@@ -146,7 +146,10 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - Kết quả dữ liệu thật: ngày 26 đến 29 `ok` (PSI điểm model 0.010 đến 0.052, PSI amount tối đa 0.025). Ngày 30 ALERT (PSI điểm model 0.271). Ngày 31 ALERT (PSI điểm model 8.341, is_drain 8.510), chỉ 272 dòng và cả 272 đều gian lận. Hai ALERT này không do mô phỏng, phù hợp với việc tỷ lệ gian lận đổi theo ngày (Phase 2), suy luận chưa kiểm chứng cho ngày 30.
 - Kết quả drift mô phỏng (amount nhân 10 từ ngày 29): ngày 26 đến 28 vẫn `ok`, ngày 29 đến 31 ALERT (PSI amount 3.070, 3.064, 5.414; PSI điểm model 0.645, 0.913, 3.517).
 - Hạn chế: drift mô phỏng chỉ đổi amount, một dạng drift đơn giản; PSI cho ngày ít dòng (ngày 31) rất nhiễu; ngưỡng 0.1 và 0.25 là quy ước phổ biến, không tinh chỉnh theo dữ liệu này.
-- TODO: score_batch.py, flow Prefect (chưa làm)
+- Flow Prefect (flows/daily.py, chạy bằng python -m flows.daily [--simulate-drift]): bốn bước là nạp dữ liệu, tính điểm tham chiếu (step <= 500), chấm điểm từng ngày 26 đến 31 (ghi Parquet data/scored/day=N.parquet, ghi đè nên chạy lại không nhân đôi), đo PSI và ghi báo cáo reports/daily_flow_normal.md, reports/daily_flow_drift.md. Task chấm điểm có retries = 2. Chấm điểm theo lô nằm trong flow này, không có script riêng.
+- Kết quả flow khớp từng chữ số với src/monitor.py (cùng hàm PSI). Dữ liệu thật: ngày 26 đến 29 ok, ngày 30 và 31 ALERT. Drift mô phỏng: ngày 26 đến 28 ok, 29 đến 31 ALERT.
+- Số ca bị gắn cờ (ngưỡng 0.62): dữ liệu thật 248 đến 279 mỗi ngày (ngày 31: 272 trên 272). Drift mô phỏng: ngày 29 gắn cờ 0 trên 23,313, ngày 30 gắn cờ 1, ngày 31 gắn cờ 3. Suy luận, chưa kiểm chứng: mô phỏng chỉ nhân amount mà giữ nguyên số dư nên quan hệ amount == oldbalanceOrg bị phá và is_drain mất tác dụng. Đây là cách mô phỏng thiếu thực tế (dữ liệu tự mâu thuẫn), không kết luận chung về độ bền của model. Flow không đọc nhãn nên không tính recall theo ngày.
+- Hạn chế: Prefect chạy bằng server tạm thời trên máy (không có server riêng, không có lịch chạy hay deployment); chạy tay.
 
 ## 8. Phase 7: Benchmark
 - TODO: bảng Spark và Pandas, shuffle partitions 200 / 16 / 8, có cache và không cache, checksum phải khớp
@@ -175,3 +178,5 @@ Nhật ký làm việc, dùng để viết README cuối cùng. Chỉ ghi số l
 - f7cbe17 (HEAD -> main) Phase 4: Spark ML, leakage experiment, cost-based threshold
 - ef0f6b2 Phase 4: so sánh trọng số, FP_COST, baseline luật mạnh
 - TODO: commit Phase 5 (serving_features, train_serving, api, Dockerfile, diag, NOTES)
+- 3c7e350 Phase 5: LightGBM, FastAPI, Docker
+- TODO: commit Phase 6 (monitor, flows/daily, NOTES)
